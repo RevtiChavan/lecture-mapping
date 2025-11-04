@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lecture & Topic Mapping — LMS Embed (Full)</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#2563eb;--success:#10b981;--danger:#ef4444;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071024 0%, #071833 60%);color:#e6eef7}
+    .container{max-width:1100px;margin:20px auto;padding:18px}
+    .card{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.6);}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+    .logo{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{font-size:18px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .flex{display:flex;gap:12px;align-items:center}
+    .spacer{flex:1}
+
+    /* login */
+    #loginBox{max-width:420px;margin:60px auto;padding:18px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.03)}
+    input,select,textarea{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px;border-radius:8px;color:inherit;width:100%}
+    button{background:var(--accent);color:white;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+
+    /* layout */
+    .dash-grid{display:grid;grid-template-columns:300px 1fr;gap:14px;margin-top:14px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+    .kpis .card{padding:10px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;text-align:left;font-size:13px;border-bottom:1px dashed rgba(255,255,255,0.03)}
+    th{color:var(--muted);font-weight:600}
+    .badge{padding:6px 8px;border-radius:999px;font-size:12px}
+    .badge.pending{background:rgba(255,255,255,0.02);color:var(--muted)}
+    .badge.done{background:linear-gradient(90deg,#059669,#10b981);color:white}
+
+    .progress{height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#7c3aed)}
+
+    .list{display:flex;flex-direction:column;gap:8px}
+    .list button{background:var(--glass);border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px;color:inherit;text-align:left;cursor:pointer}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+    @media (max-width:980px){.dash-grid{grid-template-columns:1fr} .kpis{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <!-- Header -->
+    <header>
+      <div class="logo">L</div>
+      <div>
+        <h1>Lecture & Topic Mapping — LMS Embed (Full)</h1>
+        <p class="lead">Single-file demo with login, role-based dashboards, subjects, topics, lectures, mapping & progress (frontend-only).</p>
+      </div>
+      <div class="spacer"></div>
+      <div id="signedInInfo" style="display:none" class="card" aria-hidden="true">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div id="userRoleBadge" style="padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03)"></div>
+          <div id="userName" style="font-weight:600"></div>
+          <div class="spacer"></div>
+          <button onclick="logout()" class="ghost">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Login box -->
+    <div id="loginBox" class="card" aria-live="polite">
+      <h2 style="margin-top:0">Login</h2>
+      <div style="margin:8px 0"><input id="username" placeholder="Username" /></div>
+      <div style="margin:8px 0"><input id="password" type="password" placeholder="Password" /></div>
+      <div style="display:flex;gap:8px">
+        <button onclick="login()">Login</button>
+        <button class="ghost" onclick="fillDemo()">Fill demo creds</button>
+      </div>
+      <p id="loginMsg" style="color:#ffb4b4;margin-top:8px"></p>
+      <p style="color:var(--muted);font-size:13px;margin-top:6px">Demo accounts: admin/admin123 • teacher/teach123 • student/stud123</p>
+    </div>
+
+    <!-- Dashboard area (hidden until login) -->
+    <div id="dashboard" style="display:none">
+      <div id="datetime" style="text-align:right; margin:10px; font-weight:bold; color:#333;"></div>
+        <div class="kpis">
+        <div class="card"><div style="color:var(--muted)">Total Lectures</div><div id="k_totalLectures" style="font-size:20px;font-weight:700">0</div></div>
+        <div class="card"><div style="color:var(--muted)">Total Topics</div><div id="k_totalTopics" style="font-size:20px;font-weight:700">0</div></div>
+        <div class="card"><div style="color:var(--muted)">Coverage</div><div id="k_coverage" style="font-size:20px;font-weight:700">0%</div></div>
+        <div class="card"><div style="color:var(--muted)">Pending</div><div id="k_pending" style="font-size:20px;font-weight:700">0</div></div>
+      </div>
+
+      <div class="dash-grid">
+        <aside class="card">
+          <div style="margin-bottom:12px"><strong>Quick Actions</strong></div>
+          <div class="list" id="sidebarActions">
+            <!-- buttons added dynamically based on role -->
+          </div>
+
+          <div style="margin-top:12px">
+            <strong>Filters</strong>
+            <div style="margin-top:8px">
+              <select id="filterSubject" onchange="renderMain()"><option value="">All subjects</option></select>
+            </div>
+            <div style="margin-top:8px">
+              <select id="filterTeacher" onchange="renderMain()"><option value="">All teachers</option></select>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <strong>Coverage</strong>
+            <div class="progress" style="margin-top:8px"><i id="covbar" style="width:0%"></i></div>
+          </div>
+        </aside>
+
+        <main class="card" id="mainCard">
+          <!-- role-specific dashboards will render here -->
+        </main>
+      </div>
+    </div>
+
+    <footer>Single-file demo — no server required. Data stored locally in browser (localStorage).</footer>
+  </div>
+
+<script>
+/* ---------- Demo persistent state (localStorage) ---------- */
+const STORAGE_KEY = 'ltm_full_v1';
+const defaultState = {
+  users:[
+    {id:1,role:'Admin',name:'Alice Admin',username:'admin',password:'admin123'},
+    {id:2,role:'Teacher',name:'Bob Teacher',username:'teacher',password:'teach123'},
+    {id:3,role:'Student',name:'Charlie Student',username:'student',password:'stud123'}
+  ],
+  subjects:[
+    {id:101,name:'Mathematics',teacherId:2},
+    {id:102,name:'Physics',teacherId:2}
+  ],
+  topics:[
+    {id:201,subjectId:101,name:'Algebra'},
+    {id:202,subjectId:101,name:'Calculus'},
+    {id:203,subjectId:102,name:'Mechanics'}
+  ],
+  lectures:[
+    {id:301,subjectId:101,title:'Intro to Algebra',teacherId:2,date:'2025-11-10',topics:[201],status:'Completed',materials:[]},
+    {id:302,subjectId:101,title:'Limits & Continuity',teacherId:2,date:'2025-11-12',topics:[202],status:'Pending',materials:[]},
+    {id:303,subjectId:102,title:'Newton Laws',teacherId:2,date:'2025-11-15',topics:[203],status:'Pending',materials:[]}
+  ]
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){ localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultState)); return structuredClone(defaultState); }
+    return JSON.parse(raw);
+  }catch(e){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultState)); return structuredClone(defaultState);
+  }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateKPIs(); }
+
+let state = loadState();
+
+/* ---------- Auth ---------- */
+function login(){
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value.trim();
+  const user = state.users.find(x=>x.username===u && x.password===p);
+  const msg = document.getElementById('loginMsg');
+  if(!user){ msg.textContent = 'Invalid username or password'; return; }
+  localStorage.setItem('ltm_user', JSON.stringify({id:user.id,role:user.role,name:user.name}));
+  msg.textContent = '';
+  showAppFor(user);
+}
+function logout(){
+  localStorage.removeItem('ltm_user');
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginBox').style.display = 'block';
+  document.getElementById('signedInInfo').style.display = 'none';
+  document.getElementById('username').value=''; document.getElementById('password').value='';
+}
+function fillDemo(){
+  document.getElementById('username').value='admin'; document.getElementById('password').value='admin123';
+}
+
+/* ---------- UI helpers ---------- */
+function getUserById(id){ return state.users.find(u=>u.id==id) || {name:'-' } }
+function getSubjectById(id){ return state.subjects.find(s=>s.id==id) || {name:'-'} }
+function getTopicById(id){ return state.topics.find(t=>t.id==id) || {name:'-'} }
+
+function calculateCoverage(){
+  const totalTopics = state.topics.length || 1;
+  const covered = state.lectures.filter(l=>l.status==='Completed').flatMap(l=>l.topics).filter((v,i,a)=>a.indexOf(v)===i).length;
+  return Math.round((covered/totalTopics)*100);
+}
+function updateKPIs(){
+  document.getElementById('k_totalLectures').textContent = state.lectures.length;
+  document.getElementById('k_totalTopics').textContent = state.topics.length;
+  document.getElementById('k_pending').textContent = state.lectures.filter(l=>l.status!=='Completed').length;
+  const cov = calculateCoverage();
+  document.getElementById('k_coverage').textContent = cov + '%';
+  document.getElementById('covbar').style.width = cov + '%';
+
+  // fill filters
+  const fs = document.getElementById('filterSubject'); fs.innerHTML = '<option value=\"\">All subjects</option>';
+  state.subjects.forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; fs.appendChild(o); });
+
+  const ft = document.getElementById('filterTeacher'); ft.innerHTML = '<option value=\"\">All teachers</option>';
+  state.users.filter(u=>u.role==='Teacher').forEach(t=>{ const o=document.createElement('option'); o.value=t.id; o.textContent=t.name; ft.appendChild(o); });
+}
+
+/* ---------- Render ---------- */
+function showAppFor(user){
+  // hide login show dashboard
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('signedInInfo').style.display = 'block';
+  document.getElementById('userRoleBadge').textContent = user.role;
+  document.getElementById('userName').textContent = user.name;
+
+  updateKPIs();
+  renderSidebarFor(user.role);
+  renderMainFor(user.role);
+}
+
+function renderSidebarFor(role){
+  const container = document.getElementById('sidebarActions'); container.innerHTML='';
+  if(role==='Admin'){
+    [['Manage Users','openUsers'],['Manage Subjects','openSubjects'],['Manage Topics','openTopics'],['Manage Lectures','openLectures'],['Mapping','openMapping']].forEach(s=>{
+      const btn=document.createElement('button'); btn.textContent=s[0]; btn.onclick=window[s[1]]; container.appendChild(btn);
+    });
+  } else if(role==='Teacher'){
+    [['My Lectures','openMyLectures'],['Map Lecture','openMapping'],['Upload Material','openLectures']].forEach(s=>{
+      const btn=document.createElement('button'); btn.textContent=s[0]; btn.onclick=window[s[1]]; container.appendChild(btn);
+    });
+  } else {
+    [['View Schedule','openSchedule'],['Covered Topics','openCovered']].forEach(s=>{
+      const btn=document.createElement('button'); btn.textContent=s[0]; btn.onclick=window[s[1]]; container.appendChild(btn);
+    });
+  }
+}
+
+/* Main render functions for roles */
+function renderMainFor(role){
+  window.currentRole = role;
+  renderMain();
+}
+function renderMain(){
+  const main = document.getElementById('mainCard');
+  const search = (document.getElementById('search') && document.getElementById('search').value.toLowerCase()) || '';
+  const filterSub = document.getElementById('filterSubject').value;
+
+  const role = window.currentRole || (JSON.parse(localStorage.getItem('ltm_user'))||{}).role || 'Student';
+  main.innerHTML = '';
+  if(role==='Admin') renderAdminMain(main, search, filterSub);
+  else if(role==='Teacher') renderTeacherMain(main, search, filterSub);
+  else renderStudentMain(main, search, filterSub);
+}
+
+/* Admin view */
+function renderAdminMain(container){
+  let html = '<h3>Admin Dashboard</h3><div style=\"margin-bottom:12px;color:var(--muted)\">Manage users, subjects, topics and lectures.</div>';
+  html += '<div style=\"margin-bottom:10px\"><button onclick=\"openUsers()\">Manage Users</button> <button onclick=\"openSubjects()\" class=\"ghost\">Subjects</button> <button onclick=\"openTopics()\" class=\"ghost\">Topics</button> <button onclick=\"openLectures()\" class=\"ghost\">Lectures</button></div>';
+  html += renderLectureTable(state.lectures, true);
+  container.innerHTML = html;
+}
+
+/* Teacher view */
+function renderTeacherMain(container){
+  const user = JSON.parse(localStorage.getItem('ltm_user'));
+  let html = `<h3>Teacher Dashboard</h3><div style=\"margin-bottom:8px;color:var(--muted)\">Welcome ${user.name}. Your assigned lectures:</div>`;
+  const myLectures = state.lectures.filter(l=>l.teacherId===user.id);
+  html += renderLectureTable(myLectures, false, true);
+  container.innerHTML = html;
+}
+
+/* Student view */
+function renderStudentMain(container){
+  let html = '<h3>Student Dashboard</h3><div style=\"margin-bottom:8px;color:var(--muted)\">Upcoming lectures & available materials.</div>';
+  html += renderLectureTable(state.lectures, false, false, true);
+  container.innerHTML = html;
+}
+
+/* Lecture table renderer */
+function renderLectureTable(lectures, adminControls=false, teacherControls=false, studentView=false){
+  let html = '<table><thead><tr><th>Lecture</th><th>Subject</th><th>Date</th><th>Topics</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+  lectures.forEach(l=>{
+    const subj = getSubjectById(l.subjectId).name;
+    const topics = l.topics.map(tid=>getTopicById(tid).name).join(', ');
+    html += `<tr><td>${l.title}</td><td>${subj}</td><td>${l.date}</td><td>${topics}</td><td><span class="badge ${l.status==='Completed'?'done':'pending'}">${l.status}</span></td><td>`;
+    if(adminControls) html += `<button class="ghost" onclick="editLecture(${l.id})">Edit</button> <button class="ghost" onclick="deleteLecture(${l.id})">Delete</button> `;
+    if(teacherControls) html += `<button onclick="toggleLectureStatus(${l.id})">Toggle Status</button> <button onclick="openMapFor(${l.id})" class="ghost">Map</button> `;
+    if(studentView) html += (l.materials.length? l.materials.map(m=>`<a href="${m.url}" download>${m.name}</a>`).join(', '): '<em style="color:var(--muted)">No materials</em>');
+    html += `</td></tr>`;
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+/* ---------- Basic CRUD panels (modal-less simple panels) ---------- */
+
+function openUsers(){
+  const main = document.getElementById('mainCard');
+  let html = '<h3>Manage Users</h3><div style="margin-bottom:8px"><button onclick="showAddUser()">Add User</button></div>';
+  html += '<table><thead><tr><th>Name</th><th>Role</th><th>Username</th><th>Actions</th></tr></thead><tbody>';
+  state.users.forEach(u=> html += `<tr><td>${u.name}</td><td>${u.role}</td><td>${u.username}</td><td><button class="ghost" onclick="showEditUser(${u.id})">Edit</button> <button class="ghost" onclick="removeUser(${u.id})">Delete</button></td></tr>`);
+  html += '</tbody></table>';
+  main.innerHTML = html;
+}
+
+function showAddUser(){
+  const main = document.getElementById('mainCard');
+  main.innerHTML = `<h3>Add User</h3>
+  <div style="display:grid;gap:8px">
+    <input id="new_name" placeholder="Full name"/>
+    <select id="new_role"><option>Admin</option><option>Teacher</option><option>Student</option></select>
+    <input id="new_username" placeholder="username"/>
+    <input id="new_password" placeholder="password"/>
+    <div style="display:flex;gap:8px"><button onclick="addUser()">Add</button><button class="ghost" onclick="renderMain()">Cancel</button></div>
+  </div>`;
+}
+function addUser(){
+  const name=document.getElementById('new_name').value.trim();
+  const role=document.getElementById('new_role').value;
+  const username=document.getElementById('new_username').value.trim();
+  const password=document.getElementById('new_password').value.trim();
+  if(!name||!username) return alert('Name and username required');
+  const id=Date.now();
+  state.users.push({id,role,name,username,password});
+  saveState(); renderMain();
+  if(window.currentRole==='Admin') openUsers();
+}
+function showEditUser(id){
+  const u = state.users.find(x=>x.id===id);
+  const main = document.getElementById('mainCard');
+  main.innerHTML = `<h3>Edit User</h3><div style="display:grid;gap:8px">
+    <input id="e_name" value="${u.name}"/>
+    <select id="e_role"><option ${u.role==='Admin'?'selected':''}>Admin</option><option ${u.role==='Teacher'?'selected':''}>Teacher</option><option ${u.role==='Student'?'selected':''}>Student</option></select>
+    <input id="e_username" value="${u.username}"/>
+    <input id="e_password" value="${u.password}"/>
+    <div style="display:flex;gap:8px"><button onclick="saveUser(${id})">Save</button><button class="ghost" onclick="openUsers()">Cancel</button></div>
+  </div>`;
+}
+function saveUser(id){ const u=state.users.find(x=>x.id===id); u.name=document.getElementById('e_name').value; u.role=document.getElementById('e_role').value; u.username=document.getElementById('e_username').value; u.password=document.getElementById('e_password').value; saveState(); openUsers(); }
+function removeUser(id){ if(!confirm('Delete user?')) return; state.users = state.users.filter(x=>x.id!==id); saveState(); openUsers(); }
+
+/* Subjects */
+function openSubjects(){
+  const main = document.getElementById('mainCard');
+  let html = '<h3>Manage Subjects</h3><div style="margin-bottom:8px"><button onclick="showAddSubject()">Add Subject</button></div>';
+  html += '<table><thead><tr><th>Subject</th><th>Teacher</th><th>Actions</th></tr></thead><tbody>';
+  state.subjects.forEach(s=> html += `<tr><td>${s.name}</td><td>${getUserById(s.teacherId).name}</td><td><button class="ghost" onclick="editSubject(${s.id})">Edit</button> <button class="ghost" onclick="deleteSubject(${s.id})">Delete</button></td></tr>`);
+  html += '</tbody></table>';
+  main.innerHTML = html;
+}
+function showAddSubject(){ const teachers = state.users.filter(u=>u.role==='Teacher').map(t=>`<option value="${t.id}">${t.name}</option>`).join(''); document.getElementById('mainCard').innerHTML = `<h3>Add Subject</h3><div style="display:grid;gap:8px"><input id="s_name" placeholder="Subject name"/><select id="s_teacher">${teachers}</select><div style="display:flex;gap:8px"><button onclick="addSubject()">Add</button><button class="ghost" onclick="openSubjects()">Cancel</button></div></div>`; }
+function addSubject(){ const name=document.getElementById('s_name').value.trim(); const teacherId=+document.getElementById('s_teacher').value; if(!name) return alert('Name required'); state.subjects.push({id:Date.now(),name,teacherId}); saveState(); openSubjects(); }
+function editSubject(id){ const s=state.subjects.find(x=>x.id===id); const teachers = state.users.filter(u=>u.role==='Teacher').map(t=>`<option value="${t.id}" ${t.id===s.teacherId?'selected':''}>${t.name}</option>`).join(''); document.getElementById('mainCard').innerHTML = `<h3>Edit Subject</h3><div style="display:grid;gap:8px"><input id="s_name_e" value="${s.name}"/><select id="s_teacher_e">${teachers}</select><div style="display:flex;gap:8px"><button onclick="saveSubject(${id})">Save</button><button class="ghost" onclick="openSubjects()">Cancel</button></div></div>`; }
+function saveSubject(id){ const s=state.subjects.find(x=>x.id===id); s.name=document.getElementById('s_name_e').value; s.teacherId=+document.getElementById('s_teacher_e').value; saveState(); openSubjects(); }
+function deleteSubject(id){ if(!confirm('Delete?')) return; state.subjects=state.subjects.filter(x=>x.id!==id); saveState(); openSubjects(); }
+
+/* Topics */
+function openTopics(){ const main=document.getElementById('mainCard'); let html = '<h3>Manage Topics</h3><div style="margin-bottom:8px"><button onclick="showAddTopic()">Add Topic</button></div>'; html += '<table><thead><tr><th>Topic</th><th>Subject</th><th>Actions</th></tr></thead><tbody>'; state.topics.forEach(t=> html+=`<tr><td>${t.name}</td><td>${getSubjectById(t.subjectId).name}</td><td><button class="ghost" onclick="editTopic(${t.id})">Edit</button> <button class="ghost" onclick="deleteTopic(${t.id})">Delete</button></td></tr>`); html += '</tbody></table>'; main.innerHTML = html; }
+function showAddTopic(){ const subjOpt = state.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join(''); document.getElementById('mainCard').innerHTML = `<h3>Add Topic</h3><div style="display:grid;gap:8px"><input id="t_name" placeholder="Topic name"/><select id="t_subject">${subjOpt}</select><div style="display:flex;gap:8px"><button onclick="addTopic()">Add</button><button class="ghost" onclick="openTopics()">Cancel</button></div></div>`; }
+function addTopic(){ const name=document.getElementById('t_name').value.trim(); const subjectId=+document.getElementById('t_subject').value; if(!name) return alert('Name required'); state.topics.push({id:Date.now(),name,subjectId}); saveState(); openTopics(); }
+function editTopic(id){ const t=state.topics.find(x=>x.id===id); const subjOpt = state.subjects.map(s=>`<option value="${s.id}" ${s.id===t.subjectId?'selected':''}>${s.name}</option>`).join(''); document.getElementById('mainCard').innerHTML = `<h3>Edit Topic</h3><div style="display:grid;gap:8px"><input id="t_name_e" value="${t.name}"/><select id="t_subject_e">${subjOpt}</select><div style="display:flex;gap:8px"><button onclick="saveTopic(${id})">Save</button><button class="ghost" onclick="openTopics()">Cancel</button></div></div>`; }
+function saveTopic(id){ const t=state.topics.find(x=>x.id===id); t.name=document.getElementById('t_name_e').value; t.subjectId=+document.getElementById('t_subject_e').value; saveState(); openTopics(); }
+function deleteTopic(id){ if(!confirm('Delete?')) return; state.topics=state.topics.filter(x=>x.id!==id); saveState(); openTopics(); }
+
+/* Lectures */
+function openLectures(){ const main=document.getElementById('mainCard'); let html = '<h3>Manage Lectures</h3><div style="margin-bottom:8px"><button onclick="showAddLecture()">Add Lecture</button></div>'; html += renderLectureTable(state.lectures, true); main.innerHTML = html; }
+function showAddLecture(){ const subjOpt = state.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join(''); const teacherOpt = state.users.filter(u=>u.role==='Teacher').map(t=>`<option value="${t.id}">${t.name}</option>`).join(''); const topicsOpt = state.topics.map(t=>`<option value="${t.id}">${getSubjectById(t.subjectId).name} — ${t.name}</option>`).join(''); document.getElementById('mainCard').innerHTML = `<h3>Add Lecture</h3><div style="display:grid;gap:8px"><input id="l_title" placeholder="Title"/><input id="l_date" type="date"/><select id="l_subject">${subjOpt}</select><select id="l_teacher">${teacherOpt}</select><label>Choose topics (Ctrl/Cmd+click)</label><select id="l_topics" multiple style="height:120px">${topicsOpt}</select><div style="display:flex;gap:8px"><button onclick="addLecture()">Add</button><button class="ghost" onclick="openLectures()">Cancel</button></div></div>`; }
+function addLecture(){ const title=document.getElementById('l_title').value.trim(); const date=document.getElementById('l_date').value; const subjectId=+document.getElementById('l_subject').value; const teacherId=+document.getElementById('l_teacher').value; const topics = Array.from(document.getElementById('l_topics').selectedOptions).map(o=>+o.value); if(!title) return alert('Title required'); state.lectures.push({id:Date.now(),title,date,subjectId,teacherId,topics,status:'Pending',materials:[]}); saveState(); openLectures(); }
+function editLecture(id){ const l=state.lectures.find(x=>x.id===id); const subjOpt = state.subjects.map(s=>`<option value="${s.id}" ${s.id===l.subjectId?'selected':''}>${s.name}</option>`).join(''); const teacherOpt = state.users.filter(u=>u.role==='Teacher').map(t=>`<option value="${t.id}" ${t.id===l.teacherId?'selected':''}>${t.name}</option>`).join(''); const topicsOpt = state.topics.map(t=>`<option value="${t.id}" ${l.topics.includes(t.id)?'selected':''}>${getSubjectById(t.subjectId).name} — ${t.name}</option>`).join(''); document.getElementById('mainCard').innerHTML = `<h3>Edit Lecture</h3><div style="display:grid;gap:8px"><input id="el_title" value="${l.title}"/><input id="el_date" type="date" value="${l.date}"/><select id="el_subject">${subjOpt}</select><select id="el_teacher">${teacherOpt}</select><label>Topics</label><select id="el_topics" multiple style="height:120px">${topicsOpt}</select><div style="display:flex;gap:8px"><button onclick="saveLecture(${id})">Save</button><button class="ghost" onclick="openLectures()">Cancel</button><button class="ghost" onclick="uploadMaterialPrompt(${id})">Upload Material</button></div></div>`; }
+function saveLecture(id){ const l=state.lectures.find(x=>x.id===id); l.title=document.getElementById('el_title').value; l.date=document.getElementById('el_date').value; l.subjectId=+document.getElementById('el_subject').value; l.teacherId=+document.getElementById('el_teacher').value; l.topics=Array.from(document.getElementById('el_topics').selectedOptions).map(o=>+o.value); saveState(); openLectures(); }
+function deleteLecture(id){ if(!confirm('Delete?')) return; state.lectures=state.lectures.filter(x=>x.id!==id); saveState(); openLectures(); }
+
+/* Mapping */
+function openMapping(){
+  const main=document.getElementById('mainCard');
+  const lectOpt = state.lectures.map(l=>`<option value="${l.id}">${l.title}</option>`).join('');
+  const topicsOpt = state.topics.map(t=>`<option value="${t.id}">${getSubjectById(t.subjectId).name} — ${t.name}</option>`).join('');
+  main.innerHTML = `<h3>Map Lecture to Topics</h3><div style="display:grid;gap:8px"><select id="map_lect">${lectOpt}</select><label>Topics (Ctrl/Cmd+click)</label><select id="map_topics" multiple style="height:160px">${topicsOpt}</select><div style="display:flex;gap:8px"><button onclick="applyMapping()">Apply</button><button class="ghost" onclick="renderMain()">Close</button></div></div>`;
+}
+function openMapFor(id){ openMapping(); setTimeout(()=>{ document.getElementById('map_lect').value=id; const l=state.lectures.find(x=>x.id===id); Array.from(document.getElementById('map_topics').options).forEach(o=> o.selected = l.topics.includes(+o.value)); },50); }
+function applyMapping(){ const lid=+document.getElementById('map_lect').value; const topics=Array.from(document.getElementById('map_topics').selectedOptions).map(o=>+o.value); const l=state.lectures.find(x=>x.id===lid); if(!l) return alert('Choose lecture'); l.topics=topics; saveState(); alert('Mapping saved'); }
+
+/* Upload materials (uses FileReader to store as data URL) */
+function uploadMaterialPrompt(id){
+  const main=document.getElementById('mainCard');
+  main.innerHTML = `<h3>Upload Material</h3><div style="display:grid;gap:8px"><input id="mat_name" placeholder="File name (optional)"/><input id="mat_file" type="file"/><div style="display:flex;gap:8px"><button onclick="saveMaterial(${id})">Upload</button><button class="ghost" onclick="openLectures()">Cancel</button></div></div>`;
+}
+function saveMaterial(id){
+  const fi = document.getElementById('mat_file'); if(!fi.files[0]) return alert('Choose file'); const name = document.getElementById('mat_name').value || fi.files[0].name;
+  const reader = new FileReader(); reader.onload = (e)=>{ const url = e.target.result; const l=state.lectures.find(x=>x.id===id); l.materials.push({name,url}); saveState(); openLectures(); }; reader.readAsDataURL(fi.files[0]);
+}
+
+/* Teacher helpers */
+function openMyLectures(){ renderTeacherMain(document.getElementById('mainCard')); }
+function toggleLectureStatus(id){ const l=state.lectures.find(x=>x.id===id); l.status = l.status==='Completed'?'Pending':'Completed'; saveState(); renderMain(); }
+function openMapLecture(){ openMapping(); }
+
+/* Student helpers */
+function openSchedule(){ renderStudentMain(document.getElementById('mainCard')); }
+function openCovered(){ const covered = state.topics.filter(t=> state.lectures.some(l=> l.status==='Completed' && l.topics.includes(t.id))); const main=document.getElementById('mainCard'); let html='<h3>Covered Topics</h3>'; html += '<ul>' + covered.map(c=>`<li>${getSubjectById(c.subjectId).name} — ${c.name}</li>`).join('') + '</ul>'; main.innerHTML = html; }
+
+/* Utility: open mapping for specific lecture */
+function openMapForLecture(id){ openMapping(); setTimeout(()=>{ document.getElementById('map_lect').value = id; },50); }
+
+/* Init on load */
+window.addEventListener('load', ()=>{
+  updateKPIs();
+  const sess = JSON.parse(localStorage.getItem('ltm_user'));
+  if(sess){ const user = state.users.find(u=>u.id===sess.id); if(user) showAppFor(user); }
+});
+
+/* Expose some functions globally for onclick string calls */
+window.openUsers = openUsers; window.openSubjects=openSubjects; window.openTopics=openTopics; window.openLectures=openLectures;
+window.openMapping=openMapping; window.openMyLectures=openMyLectures; window.openSchedule=openSchedule; window.openCovered=openCovered;
+window.showAddUser=showAddUser; window.addUser=addUser; window.showEditUser=showEditUser; window.removeUser=removeUser;
+window.showAddSubject=showAddSubject; window.addSubject=addSubject; window.editSubject=editSubject; window.deleteSubject=deleteSubject;
+window.showAddTopic=showAddTopic; window.addTopic=addTopic; window.editTopic=editTopic; window.deleteTopic=deleteTopic;
+window.showAddLecture=showAddLecture; window.addLecture=addLecture; window.editLecture=editLecture; window.deleteLecture=deleteLecture;
+window.toggleLectureStatus=toggleLectureStatus; window.openMapFor=openMapFor; window.openMapForLecture=openMapForLecture; window.uploadMaterialPrompt=uploadMaterialPrompt;
+window.saveMaterial=saveMaterial; window.applyMapping=applyMapping;
+
+</script>
+<script>
+function updateDateTime() {
+  const now = new Date();
+  const formatted = now.toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  });
+  document.getElementById("datetime").textContent = "📅 " + formatted;
+}
+setInterval(updateDateTime, 1000); // Updates every second
+updateDateTime(); // Run once immediately
+</script>
+
+</body>
+</html>
